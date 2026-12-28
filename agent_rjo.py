@@ -13,7 +13,7 @@ UA = {"User-Agent": "RJO-Agent/1.0"}
 def http(url, data=None, headers=None):
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(url, body, {**UA, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=90) as r:
+    with urllib.request.urlopen(req, timeout=180) as r:
         return r.geturl(), r.read(2_000_000).decode("utf-8", "replace")
 
 def texte(html):
@@ -50,7 +50,8 @@ def controler(url, dom):
     page = texte(html)[:15000]
     if domaine(final) != dom:
         return
-    o = ia(CONSIGNE, page)
+    print("Page lue, appel IA :", url, flush=True)
+    o = ia(CONSIGNE, page[:6000])
     if not o.get("est_opportunite") or o.get("demande_argent"):
         return
     preuve = " ".join((o.get("preuve") or "").split())
