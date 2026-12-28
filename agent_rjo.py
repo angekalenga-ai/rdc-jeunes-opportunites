@@ -25,7 +25,7 @@ def domaine(u):
 
 def ia(consigne, contenu):
     _, rep = http(LLM_URL + "/chat/completions",
-        {"model": MODEL, "temperature": 0, "messages": [
+        {"model": MODEL, "temperature": 0, "max_tokens": 1500, "chat_template_kwargs": {"enable_thinking": False}, "messages": [
             {"role": "system", "content": consigne},
             {"role": "user", "content": contenu}]},
         {"Authorization": "Bearer " + LLM_KEY, "Content-Type": "application/json"})
@@ -65,6 +65,13 @@ def controler(url, dom):
     print("A valider :", o.get("titre"))
 
 def main():
+    import base64
+    role = ""
+    if KEY.startswith("eyJ"):
+        c = KEY.split(".")[1]
+        role = json.loads(base64.urlsafe_b64decode(c + "=" * (-len(c) % 4))).get("role")
+    if not (KEY.startswith("sb_secret_") or role == "service_role"):
+        raise SystemExit("ERREUR : SUPABASE_KEY n'est pas la cle secrete")
     h = {"apikey": KEY}
     if KEY.startswith("eyJ"):
         h["Authorization"] = "Bearer " + KEY
