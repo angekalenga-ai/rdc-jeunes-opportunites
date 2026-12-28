@@ -77,7 +77,7 @@ def main():
         except Exception as e:
             print("Source ignorée :", source, e)
             continue
-        for lien in liens[:15]:
+        for lien in liens[:5]:
             try:
                 controler(lien, dom)
             except Exception as e:
