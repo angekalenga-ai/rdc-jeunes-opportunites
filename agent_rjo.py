@@ -65,6 +65,11 @@ def controler(url, dom):
     print("A valider :", o.get("titre"))
 
 def main():
+    h = {"apikey": KEY}
+    if KEY.startswith("eyJ"):
+        h["Authorization"] = "Bearer " + KEY
+    http(SB + "/rest/v1/agent_candidats?select=id&limit=1", None, h)
+    print("Cle Supabase OK", flush=True)
     sources = [l.strip() for l in open("sources.txt") if l.strip().startswith("https://")]
     for source in sources:
         try:
@@ -72,7 +77,7 @@ def main():
             dom = domaine(final)
             liens = {urljoin(final, h).split("#")[0] for h in re.findall(r'href="([^"]+)"', html)}
             mots = r"job|offre|emploi|stage|bourse|scholar|appel|recrut|vacanc|concours|formation"
-            liens = sorted(l for l in liens if domaine(l) == dom and re.search(mots, l, re.I))
+            liens = sorted(l for l in liens if domaine(l) == dom and re.search(mots, urlparse(l).path, re.I) and not re.search(r"admin|account|login|about", l, re.I))
             print(source, ":", len(liens), "liens")
         except Exception as e:
             print("Source ignorée :", source, e)
