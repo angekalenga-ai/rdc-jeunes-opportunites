@@ -22,7 +22,7 @@ def main():
     for source in SOURCES:
         try:
             final, html = http(source)
-            liens = {urljoin(final, l).split("#")[0] for l in re.findall(r'href="([^"]+)"', html)}
+            liens = {urljoin(final, __import__("html").unescape(l)).split("#")[0] for l in re.findall(r'href="([^"]+)"', html)}
             liens = [l for l in liens if domaine(l) == domaine(final)
                      and re.search(r"news|actualit|press|article|fraud", urlparse(l).path, re.I)
                      and not re.search(r"\.(png|jpg|pdf)$", l, re.I)]

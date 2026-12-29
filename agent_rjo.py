@@ -106,7 +106,7 @@ def main():
         try:
             final, html = http(source)
             dom = domaine(final)
-            liens = {urljoin(final, h).split("#")[0] for h in re.findall(r'href="([^"]+)"', html)}
+            liens = {urljoin(final, __import__("html").unescape(h)).split("#")[0] for h in re.findall(r'href="([^"]+)"', html)}
             mots = r"job|offre|emploi|stage|bourse|scholar|appel|recrut|vacanc|concours|formation"
             liens = sorted(l for l in liens if domaine(l) == dom and re.search(mots, urlparse(l).path, re.I) and not re.search(r"admin|account|login|about", l, re.I))
             print(source, ":", len(liens), "liens")
