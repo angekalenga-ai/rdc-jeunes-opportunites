@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: python3 agent_rjo.py
+      - run: python3 agent_rjo.py && python3 articles.py
         env:
           SUPABASE_URL: https://tvikvysdfbrcwmnnlgwp.supabase.co
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
