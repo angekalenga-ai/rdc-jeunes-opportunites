@@ -64,6 +64,20 @@ def controler(url, dom):
     enregistrer({**{c: o.get(c) for c in champs}, "date_limite": limite, "lien_officiel": final})
     print("A valider :", o.get("titre"))
 
+def publier():
+    h = {"apikey": KEY, "Content-Type": "application/json"}
+    if KEY.startswith("eyJ"):
+        h["Authorization"] = "Bearer " + KEY
+    _, rep = http(SB + "/rest/v1/agent_candidats?statut=eq.%C3%A0_v%C3%A9rifier"
+                  "&lien_recruteur=like.https://*&select=lien_officiel,lien_recruteur,categorie", None, h)
+    for c in json.loads(rep):
+        try:
+            http(SB + "/rest/v1/rpc/publier_candidat", {"p_lien_candidat": c["lien_officiel"],
+                 "p_categorie": c["categorie"], "p_lien_original": c["lien_recruteur"]}, h)
+            print("Publié :", c["lien_recruteur"])
+        except Exception as e:
+            print("Non publié :", c["lien_recruteur"], e)
+
 def main():
     import base64
     role = ""
@@ -77,6 +91,7 @@ def main():
         h["Authorization"] = "Bearer " + KEY
     http(SB + "/rest/v1/agent_candidats?select=id&limit=1", None, h)
     print("Cle Supabase OK", flush=True)
+    publier()
     sources = [l.strip() for l in open("sources.txt") if l.strip().startswith("https://")]
     for source in sources:
         try:
